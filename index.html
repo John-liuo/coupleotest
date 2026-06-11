@@ -1,0 +1,689 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>情侣亲密度测试 - 测测你们的关系有多亲密</title>
+    <meta name="description" content="超准的情侣亲密度测试！100道专业题目，从情感连接、沟通理解、信任依赖等6大维度评估你们的感情。快来测测吧！">
+    <meta property="og:title" content="情侣亲密度测试">
+    <meta property="og:description" content="测测你们的关系有多亲密？100道专业题目，6大维度深度分析！">
+    <meta property="og:type" content="website">
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@400;600;700&family=Noto+Sans+SC:wght@300;400;500;700&display=swap" rel="stylesheet">
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        :root {
+            --primary: #E8B4B8; --primary-dark: #D4959A; --secondary: #F5E6E8;
+            --accent: #C9A9A6; --text: #4A4A4A; --text-light: #8A8A8A;
+            --bg: #FDF8F9; --white: #FFFFFF;
+            --shadow: rgba(232, 180, 184, 0.15); --shadow-strong: rgba(232, 180, 184, 0.3);
+        }
+        body {
+            font-family: 'Noto Sans SC', sans-serif; background: var(--bg); color: var(--text);
+            min-height: 100vh; overflow-x: hidden; -webkit-tap-highlight-color: transparent;
+        }
+        .app-container { max-width: 480px; margin: 0 auto; min-height: 100vh; position: relative; background: var(--bg); }
+        .page { display: none; min-height: 100vh; padding: 40px 24px; }
+        .page.active { display: flex; flex-direction: column; animation: fadeIn 0.5s ease; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: translateY(0); } }
+        @keyframes fadeInUp { from { opacity: 0; transform: translateY(30px); } to { opacity: 1; transform: translateY(0); } }
+        @keyframes popIn { 0% { opacity: 0; transform: scale(0.8) translateY(20px); } 60% { transform: scale(1.02) translateY(-2px); } 100% { opacity: 1; transform: scale(1) translateY(0); } }
+        @keyframes float { 0%, 100% { transform: translateY(0px); } 50% { transform: translateY(-10px); } }
+        @keyframes heartBeat { 0%, 100% { transform: scale(1); } 14% { transform: scale(1.1); } 28% { transform: scale(1); } 42% { transform: scale(1.1); } 70% { transform: scale(1); } }
+        @keyframes slideUp { from { transform: translateY(100%); } to { transform: translateY(0); } }
+
+        /* 首页 */
+        .home-page { justify-content: center; align-items: center; text-align: center; position: relative; overflow: hidden; }
+        .home-page::before { content: ''; position: absolute; top: -50%; left: -50%; width: 200%; height: 200%; background: radial-gradient(circle at 30% 20%, rgba(232, 180, 184, 0.15) 0%, transparent 50%), radial-gradient(circle at 70% 80%, rgba(201, 169, 166, 0.1) 0%, transparent 50%); animation: float 6s ease-in-out infinite; }
+        .home-content { position: relative; z-index: 1; }
+        .heart-icon { width: 120px; height: 120px; margin: 0 auto 32px; position: relative; animation: heartBeat 2s ease-in-out infinite; }
+        .heart-icon svg { width: 100%; height: 100%; fill: var(--primary); filter: drop-shadow(0 8px 24px var(--shadow-strong)); }
+        .home-title { font-family: 'Noto Serif SC', serif; font-size: 32px; font-weight: 700; color: var(--text); margin-bottom: 12px; letter-spacing: 2px; }
+        .home-subtitle { font-size: 16px; color: var(--text-light); margin-bottom: 48px; font-weight: 300; }
+        .start-btn { display: inline-block; padding: 16px 64px; background: linear-gradient(135deg, var(--primary) 0%, var(--primary-dark) 100%); color: var(--white); border: none; border-radius: 50px; font-size: 18px; font-weight: 500; cursor: pointer; box-shadow: 0 8px 32px var(--shadow-strong); transition: all 0.3s ease; font-family: 'Noto Sans SC', sans-serif; }
+        .start-btn:hover { transform: translateY(-2px); box-shadow: 0 12px 40px var(--shadow-strong); }
+        .start-btn:active { transform: translateY(0); }
+        .home-footer { position: absolute; bottom: 40px; font-size: 12px; color: var(--text-light); }
+
+        /* 测试页面 */
+        .test-page { padding-top: 24px; }
+        .test-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 24px; }
+        .back-btn { background: none; border: none; color: var(--text-light); font-size: 14px; cursor: pointer; padding: 8px 12px; border-radius: 8px; transition: all 0.2s ease; font-family: 'Noto Sans SC', sans-serif; display: flex; align-items: center; gap: 4px; }
+        .back-btn:hover { background: var(--secondary); color: var(--text); }
+        .back-btn.hidden { visibility: hidden; pointer-events: none; }
+        .progress-bar { flex: 1; height: 4px; background: var(--secondary); border-radius: 2px; margin: 0 12px; overflow: hidden; }
+        .progress-fill { height: 100%; background: linear-gradient(90deg, var(--primary), var(--primary-dark)); border-radius: 2px; transition: width 0.5s ease; }
+        .question-number { font-size: 14px; color: var(--primary-dark); font-weight: 500; margin-bottom: 16px; letter-spacing: 1px; }
+        .question-text { font-family: 'Noto Serif SC', serif; font-size: 22px; font-weight: 600; line-height: 1.6; margin-bottom: 32px; color: var(--text); }
+        .options-list { display: flex; flex-direction: column; gap: 12px; flex: 1; }
+        .option-btn { padding: 18px 20px; background: var(--white); border: 2px solid transparent; border-radius: 16px; text-align: left; font-size: 15px; color: var(--text); cursor: pointer; transition: all 0.3s ease; box-shadow: 0 2px 12px var(--shadow); font-family: 'Noto Sans SC', sans-serif; line-height: 1.5; opacity: 0; animation: popIn 0.4s ease forwards; }
+        .option-btn:nth-child(1) { animation-delay: 0.05s; }
+        .option-btn:nth-child(2) { animation-delay: 0.1s; }
+        .option-btn:nth-child(3) { animation-delay: 0.15s; }
+        .option-btn:nth-child(4) { animation-delay: 0.2s; }
+        .option-btn:hover { border-color: var(--primary); transform: translateX(4px); }
+        .option-btn:active { transform: scale(0.98); }
+        .option-btn.selected { background: linear-gradient(135deg, var(--secondary) 0%, var(--white) 100%); border-color: var(--primary); }
+
+        /* 结果页面 */
+        .result-page { justify-content: flex-start; align-items: center; text-align: center; padding: 32px 24px; overflow-y: auto; }
+        .result-heart { width: 80px; height: 80px; margin: 0 auto 16px; position: relative; }
+        .result-heart svg { width: 100%; height: 100%; fill: var(--primary); animation: heartBeat 2s ease-in-out infinite; }
+        .score-display { font-family: 'Noto Serif SC', serif; font-size: 56px; font-weight: 700; color: var(--primary-dark); line-height: 1; margin-bottom: 4px; }
+        .score-label { font-size: 16px; color: var(--text-light); margin-bottom: 16px; }
+        .result-title { font-family: 'Noto Serif SC', serif; font-size: 22px; font-weight: 700; color: var(--text); margin-bottom: 12px; }
+        .result-desc { font-size: 14px; color: var(--text-light); line-height: 1.8; margin-bottom: 20px; max-width: 360px; }
+        .result-summary { font-size: 14px; color: var(--primary-dark); font-weight: 500; margin-bottom: 20px; padding: 10px 16px; background: var(--secondary); border-radius: 12px; max-width: 360px; }
+
+        /* 维度卡片 */
+        .result-card { background: var(--white); border-radius: 20px; padding: 20px; width: 100%; max-width: 360px; box-shadow: 0 4px 24px var(--shadow); margin-bottom: 20px; }
+        .dimension-item { display: flex; justify-content: space-between; align-items: center; padding: 10px 0; border-bottom: 1px solid var(--secondary); }
+        .dimension-item:last-child { border-bottom: none; }
+        .dimension-name { font-size: 13px; color: var(--text); width: 70px; text-align: left; }
+        .dimension-bar { flex: 1; height: 8px; background: var(--secondary); border-radius: 4px; overflow: hidden; margin: 0 12px; }
+        .dimension-fill { height: 100%; background: linear-gradient(90deg, var(--primary), var(--primary-dark)); border-radius: 4px; transition: width 1.2s cubic-bezier(0.34, 1.56, 0.64, 1); }
+        .dimension-score { font-size: 13px; font-weight: 600; color: var(--primary-dark); min-width: 32px; text-align: right; }
+
+        /* 建议区域 */
+        .advice-section { width: 100%; max-width: 360px; margin-bottom: 20px; text-align: left; }
+        .advice-title { font-size: 16px; font-weight: 600; color: var(--text); margin-bottom: 12px; display: flex; align-items: center; gap: 6px; }
+        .advice-title::before { content: ''; display: inline-block; width: 4px; height: 16px; background: var(--primary); border-radius: 2px; }
+        .advice-card { background: var(--white); border-radius: 16px; padding: 16px; margin-bottom: 10px; box-shadow: 0 2px 12px var(--shadow); border-left: 3px solid var(--primary); }
+        .advice-card.weak { border-left-color: #E8A0A0; }
+        .advice-card.medium { border-left-color: #E8C8A0; }
+        .advice-card.strong { border-left-color: #A0D8A0; }
+        .advice-dim-name { font-size: 13px; font-weight: 600; color: var(--text); margin-bottom: 8px; }
+        .advice-dim-score { font-size: 12px; color: var(--text-light); margin-left: 4px; }
+        .advice-list { list-style: none; padding: 0; margin: 0; }
+        .advice-list li { font-size: 13px; color: var(--text-light); line-height: 1.7; padding: 4px 0; padding-left: 16px; position: relative; }
+        .advice-list li::before { content: '•'; position: absolute; left: 0; color: var(--primary); font-weight: bold; }
+        .advice-card.weak .advice-list li::before { color: #E8A0A0; }
+        .advice-card.medium .advice-list li::before { color: #E8C8A0; }
+        .advice-card.strong .advice-list li::before { color: #A0D8A0; }
+
+        /* 按钮 */
+        .result-actions { display: flex; flex-direction: column; gap: 10px; width: 100%; max-width: 360px; margin-bottom: 20px; }
+        .share-btn { padding: 14px 48px; background: linear-gradient(135deg, var(--primary) 0%, var(--primary-dark) 100%); color: var(--white); border: none; border-radius: 50px; font-size: 16px; font-weight: 500; cursor: pointer; transition: all 0.3s ease; font-family: 'Noto Sans SC', sans-serif; box-shadow: 0 4px 16px var(--shadow-strong); }
+        .share-btn:hover { transform: translateY(-2px); box-shadow: 0 6px 24px var(--shadow-strong); }
+        .restart-btn { padding: 14px 48px; background: transparent; color: var(--primary-dark); border: 2px solid var(--primary); border-radius: 50px; font-size: 16px; font-weight: 500; cursor: pointer; transition: all 0.3s ease; font-family: 'Noto Sans SC', sans-serif; }
+        .restart-btn:hover { background: var(--primary); color: var(--white); }
+
+        /* 装饰 */
+        .decoration { position: fixed; pointer-events: none; opacity: 0.2; z-index: 0; }
+        .decoration svg { fill: var(--primary); }
+        .decoration-1 { top: 10%; right: 5%; width: 28px; height: 28px; animation: float 4s ease-in-out infinite; }
+        .decoration-2 { bottom: 20%; left: 5%; width: 24px; height: 24px; animation: float 5s ease-in-out infinite 1s; }
+        .decoration-3 { top: 40%; left: 8%; width: 20px; height: 20px; animation: float 6s ease-in-out infinite 2s; }
+
+        /* 分享弹窗 */
+        .share-modal { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0, 0, 0, 0.5); z-index: 100; justify-content: center; align-items: flex-end; }
+        .share-modal.active { display: flex; animation: fadeIn 0.3s ease; }
+        .share-content { background: var(--white); width: 100%; max-width: 480px; border-radius: 24px 24px 0 0; padding: 24px; animation: slideUp 0.3s ease; }
+        .share-title { font-size: 18px; font-weight: 600; text-align: center; margin-bottom: 20px; color: var(--text); }
+        .share-options { display: flex; justify-content: space-around; margin-bottom: 20px; }
+        .share-option { display: flex; flex-direction: column; align-items: center; gap: 8px; cursor: pointer; padding: 12px; border-radius: 12px; transition: background 0.2s ease; }
+        .share-option:hover { background: var(--secondary); }
+        .share-icon { width: 48px; height: 48px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 20px; }
+        .share-icon.wechat { background: #07C160; color: white; }
+        .share-icon.copy { background: var(--secondary); color: var(--primary-dark); }
+        .share-icon.weibo { background: #E6162D; color: white; }
+        .share-label { font-size: 12px; color: var(--text-light); }
+        .share-cancel { width: 100%; padding: 14px; background: var(--bg); border: none; border-radius: 12px; font-size: 16px; color: var(--text); cursor: pointer; font-family: 'Noto Sans SC', sans-serif; }
+        .toast { position: fixed; top: 50%; left: 50%; transform: translate(-50%, -50%); background: rgba(0, 0, 0, 0.75); color: white; padding: 12px 24px; border-radius: 8px; font-size: 14px; z-index: 200; display: none; }
+        .toast.show { display: block; animation: fadeIn 0.3s ease; }
+
+        @media (max-width: 480px) {
+            .home-title { font-size: 28px; }
+            .question-text { font-size: 20px; }
+            .score-display { font-size: 48px; }
+            .result-title { font-size: 20px; }
+        }
+    </style>
+</head>
+<body>
+    <div class="app-container">
+        <div class="decoration decoration-1"><svg viewBox="0 0 24 24"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg></div>
+        <div class="decoration decoration-2"><svg viewBox="0 0 24 24"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg></div>
+        <div class="decoration decoration-3"><svg viewBox="0 0 24 24"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg></div>
+
+        <!-- 首页 -->
+        <div class="page home-page active" id="homePage">
+            <div class="home-content">
+                <div class="heart-icon"><svg viewBox="0 0 24 24"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg></div>
+                <h1 class="home-title">情侣亲密度测试</h1>
+                <p class="home-subtitle">测测你们的关系有多亲密</p>
+                <button class="start-btn" onclick="startTest()">开始测试</button>
+            </div>
+            <div class="home-footer">每次随机出题 · 多次测试更有趣</div>
+        </div>
+
+        <!-- 测试页面 -->
+        <div class="page test-page" id="testPage">
+            <div class="test-header">
+                <button class="back-btn hidden" id="backBtn" onclick="goBack()"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 12H5M12 19l-7-7 7-7"/></svg>上一题</button>
+                <div class="progress-bar"><div class="progress-fill" id="progressFill" style="width: 0%"></div></div>
+                <span style="font-size:12px;color:var(--text-light);min-width:36px;text-align:right;" id="progressText">1/15</span>
+            </div>
+            <div class="question-number" id="questionNumber">问题 1 / 15</div>
+            <h2 class="question-text" id="questionText">加载中...</h2>
+            <div class="options-list" id="optionsList"></div>
+        </div>
+
+        <!-- 结果页面 -->
+        <div class="page result-page" id="resultPage">
+            <div class="result-heart"><svg viewBox="0 0 24 24"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg></div>
+            <div class="score-display" id="scoreDisplay">0</div>
+            <div class="score-label">亲密度指数</div>
+            <h2 class="result-title" id="resultTitle">分析中...</h2>
+            <p class="result-desc" id="resultDesc">正在计算你们的亲密度...</p>
+            <div class="result-summary" id="resultSummary" style="display:none;"></div>
+            <div class="result-card" id="resultCard">
+                <div class="dimension-item"><span class="dimension-name">情感连接</span><div class="dimension-bar"><div class="dimension-fill" id="dim1" style="width: 0%"></div></div><span class="dimension-score" id="dim1Score">0</span></div>
+                <div class="dimension-item"><span class="dimension-name">沟通理解</span><div class="dimension-bar"><div class="dimension-fill" id="dim2" style="width: 0%"></div></div><span class="dimension-score" id="dim2Score">0</span></div>
+                <div class="dimension-item"><span class="dimension-name">信任依赖</span><div class="dimension-bar"><div class="dimension-fill" id="dim3" style="width: 0%"></div></div><span class="dimension-score" id="dim3Score">0</span></div>
+                <div class="dimension-item"><span class="dimension-name">共同经历</span><div class="dimension-bar"><div class="dimension-fill" id="dim4" style="width: 0%"></div></div><span class="dimension-score" id="dim4Score">0</span></div>
+                <div class="dimension-item"><span class="dimension-name">亲密行为</span><div class="dimension-bar"><div class="dimension-fill" id="dim5" style="width: 0%"></div></div><span class="dimension-score" id="dim5Score">0</span></div>
+                <div class="dimension-item"><span class="dimension-name">共同成长</span><div class="dimension-bar"><div class="dimension-fill" id="dim6" style="width: 0%"></div></div><span class="dimension-score" id="dim6Score">0</span></div>
+            </div>
+            <div class="advice-section" id="adviceSection" style="display:none;">
+                <div class="advice-title">亲密度提升建议</div>
+                <div id="adviceList"></div>
+            </div>
+            <div class="result-actions">
+                <button class="share-btn" onclick="showShareModal()">分享结果</button>
+                <button class="restart-btn" onclick="restartTest()">再测一次</button>
+            </div>
+        </div>
+
+        <!-- 分享弹窗 -->
+        <div class="share-modal" id="shareModal" onclick="hideShareModal(event)">
+            <div class="share-content" onclick="event.stopPropagation()">
+                <div class="share-title">分享测试结果</div>
+                <div class="share-options">
+                    <div class="share-option" onclick="shareToWechat()"><div class="share-icon wechat">微</div><span class="share-label">微信</span></div>
+                    <div class="share-option" onclick="copyResult()"><div class="share-icon copy">链</div><span class="share-label">复制链接</span></div>
+                    <div class="share-option" onclick="shareToWeibo()"><div class="share-icon weibo">博</div><span class="share-label">微博</span></div>
+                </div>
+                <button class="share-cancel" onclick="hideShareModal()">取消</button>
+            </div>
+        </div>
+        <div class="toast" id="toast"></div>
+    </div>
+
+<script>
+// ==================== 100道完整题库 ====================
+const ALL_QUESTIONS = [
+    // 情感连接 (emotional)
+    { text: "当对方遇到困难时，你会怎么做？", dimension: "emotional", options: [{ text: "让对方自己解决", score: 1 }, { text: "给予一些建议", score: 2 }, { text: "主动关心并提供帮助", score: 3 }, { text: "第一时间陪伴，共同面对", score: 4 }] },
+    { text: "你能感受到对方对你的关心吗？", dimension: "emotional", options: [{ text: "很少感受到", score: 1 }, { text: "偶尔能感受到", score: 2 }, { text: "经常能感受到", score: 3 }, { text: "时刻都能感受到被爱和关心", score: 4 }] },
+    { text: "你会在朋友面前提起对方吗？", dimension: "emotional", options: [{ text: "很少提起", score: 1 }, { text: "偶尔提到", score: 2 }, { text: "经常提起，分享甜蜜", score: 3 }, { text: "总是忍不住想分享关于TA的事", score: 4 }] },
+    { text: "对方生病或不舒服时，你会怎么做？", dimension: "emotional", options: [{ text: "口头关心一下", score: 1 }, { text: "提醒TA吃药休息", score: 2 }, { text: "主动照顾或陪伴", score: 3 }, { text: "立刻赶到身边悉心照料", score: 4 }] },
+    { text: "你们会互相表达「我爱你」吗？", dimension: "emotional", options: [{ text: "几乎不说", score: 1 }, { text: "特殊日子才会说", score: 2 }, { text: "经常口头表达", score: 3 }, { text: "每天都会用各种方式表达爱意", score: 4 }] },
+    { text: "当对方取得成就时，你的反应是？", dimension: "emotional", options: [{ text: "没什么特别反应", score: 1 }, { text: "简单祝贺一下", score: 2 }, { text: "真心为TA高兴并庆祝", score: 3 }, { text: "比TA还激动，为TA骄傲", score: 4 }] },
+    { text: "你会关注对方的情绪变化吗？", dimension: "emotional", options: [{ text: "很少注意到", score: 1 }, { text: "有时候能感觉到", score: 2 }, { text: "比较敏感，经常能察觉", score: 3 }, { text: "非常敏锐，TA的细微变化都能感知", score: 4 }] },
+    { text: "你们会互相安慰对方吗？", dimension: "emotional", options: [{ text: "很少", score: 1 }, { text: "偶尔", score: 2 }, { text: "经常", score: 3 }, { text: "总是，彼此是最好的依靠", score: 4 }] },
+    { text: "你觉得对方理解你的感受吗？", dimension: "emotional", options: [{ text: "不太理解", score: 1 }, { text: "有时候理解", score: 2 }, { text: "大部分时候理解", score: 3 }, { text: "非常理解，甚至不用开口", score: 4 }] },
+    { text: "你会为对方准备惊喜吗？", dimension: "emotional", options: [{ text: "从不", score: 1 }, { text: "偶尔，特殊日子", score: 2 }, { text: "经常，喜欢看到TA开心", score: 3 }, { text: "总是，生活中充满小惊喜", score: 4 }] },
+    { text: "当你们分开一段时间后重逢，感觉如何？", dimension: "emotional", options: [{ text: "没什么特别感觉", score: 1 }, { text: "有点想念", score: 2 }, { text: "很开心，很想TA", score: 3 }, { text: "非常激动，迫不及待想见到TA", score: 4 }] },
+    { text: "你会在意对方的喜怒哀乐吗？", dimension: "emotional", options: [{ text: "不太在意", score: 1 }, { text: "会在意一些", score: 2 }, { text: "很在意，情绪会受影响", score: 3 }, { text: "非常在意，TA开心我就开心", score: 4 }] },
+    { text: "你们会一起庆祝恋爱纪念日吗？", dimension: "emotional", options: [{ text: "不过", score: 1 }, { text: "偶尔记得就过", score: 2 }, { text: "会简单庆祝", score: 3 }, { text: "非常重视，每次都有仪式感", score: 4 }] },
+    { text: "你觉得在TA面前可以做真实的自己吗？", dimension: "emotional", options: [{ text: "不太能，会掩饰", score: 1 }, { text: "部分可以", score: 2 }, { text: "大部分时候可以", score: 3 }, { text: "完全可以，毫无顾忌", score: 4 }] },
+    { text: "对方不开心时，你能让TA心情好转吗？", dimension: "emotional", options: [{ text: "很难", score: 1 }, { text: "有时候可以", score: 2 }, { text: "经常能逗TA开心", score: 3 }, { text: "总是能让TA破涕为笑", score: 4 }] },
+    { text: "你们会互相写情书或留言吗？", dimension: "emotional", options: [{ text: "从不", score: 1 }, { text: "偶尔", score: 2 }, { text: "经常", score: 3 }, { text: "经常，这是你们的浪漫方式", score: 4 }] },
+    { text: "你觉得对方是你最好的朋友吗？", dimension: "emotional", options: [{ text: "不是", score: 1 }, { text: "算是之一", score: 2 }, { text: "是的，很重要的朋友", score: 3 }, { text: "绝对是的，TA是最懂我的人", score: 4 }] },
+    { text: "你们会一起回忆美好的往事吗？", dimension: "emotional", options: [{ text: "很少", score: 1 }, { text: "偶尔", score: 2 }, { text: "经常", score: 3 }, { text: "经常，这些回忆让你们更珍惜彼此", score: 4 }] },
+
+    // 沟通理解 (communication)
+    { text: "你们每天会花多少时间交流？", dimension: "communication", options: [{ text: "几乎不交流，各忙各的", score: 1 }, { text: "偶尔聊几句，不超过30分钟", score: 2 }, { text: "每天会聊1-2小时", score: 3 }, { text: "经常聊天，分享日常，超过2小时", score: 4 }] },
+    { text: "你会主动和对方分享生活中的小事吗？", dimension: "communication", options: [{ text: "很少分享", score: 1 }, { text: "重要的事情才会说", score: 2 }, { text: "经常分享有趣的事", score: 3 }, { text: "事无巨细都想告诉对方", score: 4 }] },
+    { text: "吵架后，你们通常如何处理？", dimension: "communication", options: [{ text: "冷战，等对方先开口", score: 1 }, { text: "过几天自然和好", score: 2 }, { text: "会主动沟通解决问题", score: 3 }, { text: "冷静后认真沟通，找出原因", score: 4 }] },
+    { text: "你能准确说出对方最喜欢的食物吗？", dimension: "communication", options: [{ text: "不太清楚", score: 1 }, { text: "大概知道几样", score: 2 }, { text: "知道最喜欢的几样", score: 3 }, { text: "非常清楚，包括口味偏好", score: 4 }] },
+    { text: "你了解对方的家庭情况吗？", dimension: "communication", options: [{ text: "不太了解", score: 1 }, { text: "知道基本情况", score: 2 }, { text: "比较了解，见过家人", score: 3 }, { text: "非常了解，和家人关系很好", score: 4 }] },
+    { text: "你觉得对方最吸引你的地方是什么？", dimension: "communication", options: [{ text: "说不清楚", score: 1 }, { text: "主要是外表", score: 2 }, { text: "性格和相处方式", score: 3 }, { text: "从外到内，每个细节都喜欢", score: 4 }] },
+    { text: "你们会讨论彼此的工作或学习吗？", dimension: "communication", options: [{ text: "从不", score: 1 }, { text: "偶尔提一下", score: 2 }, { text: "经常交流，互相了解", score: 3 }, { text: "非常了解，会给对方建议和支持", score: 4 }] },
+    { text: "当对方说话时，你会认真倾听吗？", dimension: "communication", options: [{ text: "经常走神", score: 1 }, { text: "大部分时候在听", score: 2 }, { text: "很认真，会回应", score: 3 }, { text: "全神贯注，记住每个细节", score: 4 }] },
+    { text: "你们会讨论彼此的梦想和目标吗？", dimension: "communication", options: [{ text: "从不", score: 1 }, { text: "偶尔", score: 2 }, { text: "经常", score: 3 }, { text: "经常，并且互相鼓励", score: 4 }] },
+    { text: "你能察觉到对方什么时候心情不好吗？", dimension: "communication", options: [{ text: "很难察觉", score: 1 }, { text: "有时候能", score: 2 }, { text: "经常能", score: 3 }, { text: "总是能，从语气和表情就能判断", score: 4 }] },
+    { text: "你们会互相吐槽或开玩笑吗？", dimension: "communication", options: [{ text: "不会，比较拘谨", score: 1 }, { text: "偶尔", score: 2 }, { text: "经常，相处很轻松", score: 3 }, { text: "经常，默契到只有你们懂的梗", score: 4 }] },
+    { text: "当你们意见不合时，会怎么做？", dimension: "communication", options: [{ text: "坚持己见，互不相让", score: 1 }, { text: "回避话题", score: 2 }, { text: "尝试理解对方", score: 3 }, { text: "换位思考，寻找双赢方案", score: 4 }] },
+    { text: "你知道对方最近的压力来源吗？", dimension: "communication", options: [{ text: "不知道", score: 1 }, { text: "大概知道一些", score: 2 }, { text: "比较清楚", score: 3 }, { text: "非常清楚，会主动关心", score: 4 }] },
+    { text: "你们会讨论金钱或消费观念吗？", dimension: "communication", options: [{ text: "从不", score: 1 }, { text: "偶尔", score: 2 }, { text: "会沟通，比较坦诚", score: 3 }, { text: "非常坦诚，有共同的理财规划", score: 4 }] },
+    { text: "你能读懂对方的暗示或潜台词吗？", dimension: "communication", options: [{ text: "经常误解", score: 1 }, { text: "有时候能", score: 2 }, { text: "大部分时候能", score: 3 }, { text: "非常默契，一个眼神就懂", score: 4 }] },
+    { text: "你们会一起看电影或电视剧并讨论吗？", dimension: "communication", options: [{ text: "从不一起看", score: 1 }, { text: "偶尔，各看各的", score: 2 }, { text: "经常一起看", score: 3 }, { text: "经常，看完会热烈讨论剧情", score: 4 }] },
+    { text: "你觉得你们的沟通顺畅吗？", dimension: "communication", options: [{ text: "经常产生误解", score: 1 }, { text: "有时候不太顺畅", score: 2 }, { text: "大部分时候很顺畅", score: 3 }, { text: "非常顺畅，心有灵犀", score: 4 }] },
+    { text: "对方不开心时，你能准确知道原因吗？", dimension: "communication", options: [{ text: "经常猜错", score: 1 }, { text: "有时候能猜到", score: 2 }, { text: "大部分时候能", score: 3 }, { text: "总是能准确知道", score: 4 }] },
+
+    // 信任依赖 (trust)
+    { text: "你们之间会有秘密吗？", dimension: "trust", options: [{ text: "有不少秘密不愿让对方知道", score: 1 }, { text: "有些隐私不会说", score: 2 }, { text: "基本坦诚，少数隐私保留", score: 3 }, { text: "几乎无话不谈，非常坦诚", score: 4 }] },
+    { text: "你对这段关系的信心如何？", dimension: "trust", options: [{ text: "不太确定能走多远", score: 1 }, { text: "有些担心未来", score: 2 }, { text: "比较有信心", score: 3 }, { text: "非常确定，想一直走下去", score: 4 }] },
+    { text: "你会查看对方的手机吗？", dimension: "trust", options: [{ text: "经常偷偷查看", score: 1 }, { text: "有时候会", score: 2 }, { text: "不会，但会好奇", score: 3 }, { text: "完全信任，从不查看", score: 4 }] },
+    { text: "对方和异性朋友单独出去，你会介意吗？", dimension: "trust", options: [{ text: "非常介意，会生气", score: 1 }, { text: "有点介意", score: 2 }, { text: "不太介意，会相信TA", score: 3 }, { text: "完全不介意，非常信任", score: 4 }] },
+    { text: "遇到困难时，你第一个想到的人是谁？", dimension: "trust", options: [{ text: "不是对方", score: 1 }, { text: "有时候是", score: 2 }, { text: "经常是", score: 3 }, { text: "总是对方，最信任的人", score: 4 }] },
+    { text: "你觉得对方会一直在你身边吗？", dimension: "trust", options: [{ text: "不确定", score: 1 }, { text: "有点担心", score: 2 }, { text: "比较相信", score: 3 }, { text: "非常确定，无论发生什么", score: 4 }] },
+    { text: "你们会互相借钱或共用账户吗？", dimension: "trust", options: [{ text: "不会，分得很清", score: 1 }, { text: "偶尔小额", score: 2 }, { text: "比较信任，会互相帮助", score: 3 }, { text: "完全信任，不分彼此", score: 4 }] },
+    { text: "当对方承诺一件事时，你相信TA能做到吗？", dimension: "trust", options: [{ text: "经常不信", score: 1 }, { text: "半信半疑", score: 2 }, { text: "大部分相信", score: 3 }, { text: "完全相信，TA从不让我失望", score: 4 }] },
+    { text: "你会向对方倾诉内心最深处的想法吗？", dimension: "trust", options: [{ text: "不会", score: 1 }, { text: "很少", score: 2 }, { text: "经常", score: 3 }, { text: "总是，TA是我最信任的人", score: 4 }] },
+    { text: "你觉得对方尊重你的隐私吗？", dimension: "trust", options: [{ text: "不太尊重", score: 1 }, { text: "一般", score: 2 }, { text: "比较尊重", score: 3 }, { text: "非常尊重，给彼此空间", score: 4 }] },
+    { text: "你们会讨论彼此的过去吗？", dimension: "trust", options: [{ text: "避而不谈", score: 1 }, { text: "偶尔提及", score: 2 }, { text: "比较坦诚", score: 3 }, { text: "非常坦诚，彼此了解一切", score: 4 }] },
+    { text: "你觉得对方会为了你做改变吗？", dimension: "trust", options: [{ text: "不会", score: 1 }, { text: "也许会", score: 2 }, { text: "会的，TA为我改变过", score: 3 }, { text: "会的，我们一直在为彼此变得更好", score: 4 }] },
+    { text: "当你不在对方身边时，你担心TA会喜欢上别人吗？", dimension: "trust", options: [{ text: "非常担心", score: 1 }, { text: "有点担心", score: 2 }, { text: "不太担心", score: 3 }, { text: "完全不担心，非常信任", score: 4 }] },
+    { text: "你们会互相介绍给朋友认识吗？", dimension: "trust", options: [{ text: "不会", score: 1 }, { text: "见过几个", score: 2 }, { text: "大部分朋友都见过", score: 3 }, { text: "完全融入彼此的社交圈", score: 4 }] },
+    { text: "你觉得对方会支持你的决定吗？", dimension: "trust", options: [{ text: "经常反对", score: 1 }, { text: "有时候支持", score: 2 }, { text: "大部分支持", score: 3 }, { text: "总是支持，是我最坚强的后盾", score: 4 }] },
+    { text: "你们会讨论彼此的缺点吗？", dimension: "trust", options: [{ text: "不会，怕伤感情", score: 1 }, { text: "偶尔委婉提及", score: 2 }, { text: "会坦诚交流", score: 3 }, { text: "会，并且互相帮助改进", score: 4 }] },
+
+    // 共同经历 (experience)
+    { text: "你们会一起规划未来吗？", dimension: "experience", options: [{ text: "很少谈论未来", score: 1 }, { text: "偶尔提到，但没有具体计划", score: 2 }, { text: "会讨论一些近期的计划", score: 3 }, { text: "经常一起规划，有共同目标", score: 4 }] },
+    { text: "你们多久会有一次约会或独处时间？", dimension: "experience", options: [{ text: "很少，几乎没有", score: 1 }, { text: "一个月1-2次", score: 2 }, { text: "一周1-2次", score: 3 }, { text: "经常，几乎每天", score: 4 }] },
+    { text: "你们有共同的兴趣爱好吗？", dimension: "experience", options: [{ text: "几乎没有共同爱好", score: 1 }, { text: "有一两个共同爱好", score: 2 }, { text: "有几个共同爱好，经常一起", score: 3 }, { text: "很多共同爱好，乐于尝试对方喜欢的", score: 4 }] },
+    { text: "你们会记住重要的纪念日吗？", dimension: "experience", options: [{ text: "经常忘记", score: 1 }, { text: "记得主要的几个", score: 2 }, { text: "大部分都记得", score: 3 }, { text: "记得所有重要的日子，会准备惊喜", score: 4 }] },
+    { text: "你们一起旅行过吗？", dimension: "experience", options: [{ text: "从未", score: 1 }, { text: "一两次", score: 2 }, { text: "多次，很愉快", score: 3 }, { text: "经常旅行，有很多美好回忆", score: 4 }] },
+    { text: "你们会一起做饭或吃饭吗？", dimension: "experience", options: [{ text: "很少", score: 1 }, { text: "偶尔", score: 2 }, { text: "经常", score: 3 }, { text: "经常，这是你们的温馨时光", score: 4 }] },
+    { text: "你们有共同的朋友圈吗？", dimension: "experience", options: [{ text: "没有", score: 1 }, { text: "有几个共同朋友", score: 2 }, { text: "有不少共同朋友", score: 3 }, { text: "朋友圈高度重合，像一家人", score: 4 }] },
+    { text: "你们会一起运动或健身吗？", dimension: "experience", options: [{ text: "从不", score: 1 }, { text: "偶尔", score: 2 }, { text: "经常", score: 3 }, { text: "经常，互相督促", score: 4 }] },
+    { text: "你们会一起玩游戏吗？", dimension: "experience", options: [{ text: "从不", score: 1 }, { text: "偶尔", score: 2 }, { text: "经常", score: 3 }, { text: "经常，是你们的共同乐趣", score: 4 }] },
+    { text: "你们一起经历过困难或挑战吗？", dimension: "experience", options: [{ text: "没有", score: 1 }, { text: "有过小困难", score: 2 }, { text: "经历过一些挑战", score: 3 }, { text: "经历过很多，让关系更坚固", score: 4 }] },
+    { text: "你们会一起拍照留念吗？", dimension: "experience", options: [{ text: "很少", score: 1 }, { text: "偶尔", score: 2 }, { text: "经常", score: 3 }, { text: "经常，有很多合照", score: 4 }] },
+    { text: "你们有共同的宠物吗？", dimension: "experience", options: [{ text: "没有，也不想要", score: 1 }, { text: "没有，但想过", score: 2 }, { text: "有，一起养", score: 3 }, { text: "有，像养孩子一样共同照顾", score: 4 }] },
+    { text: "你们会一起参加社交活动吗？", dimension: "experience", options: [{ text: "从不", score: 1 }, { text: "偶尔", score: 2 }, { text: "经常", score: 3 }, { text: "经常，是社交场合的最佳搭档", score: 4 }] },
+    { text: "你们有共同喜欢的音乐或歌手吗？", dimension: "experience", options: [{ text: "没有", score: 1 }, { text: "偶尔听一样的", score: 2 }, { text: "有不少共同喜欢的", score: 3 }, { text: "很多，会一起听歌分享", score: 4 }] },
+    { text: "你们会一起逛街或购物吗？", dimension: "experience", options: [{ text: "从不", score: 1 }, { text: "偶尔", score: 2 }, { text: "经常", score: 3 }, { text: "经常，会给对方挑礼物", score: 4 }] },
+    { text: "你们有共同喜欢的餐厅吗？", dimension: "experience", options: [{ text: "没有", score: 1 }, { text: "有一两家", score: 2 }, { text: "有几家常去的", score: 3 }, { text: "很多，有属于你们的「老地方」", score: 4 }] },
+    { text: "你们会一起规划假期吗？", dimension: "experience", options: [{ text: "不会", score: 1 }, { text: "偶尔", score: 2 }, { text: "会一起商量", score: 3 }, { text: "非常期待一起规划每次假期", score: 4 }] },
+    { text: "你们有属于两个人的小仪式或传统吗？", dimension: "experience", options: [{ text: "没有", score: 1 }, { text: "有一个", score: 2 }, { text: "有几个", score: 3 }, { text: "很多，是你们的专属浪漫", score: 4 }] },
+
+    // 亲密行为 (intimacy)
+    { text: "你们会经常拥抱或牵手吗？", dimension: "intimacy", options: [{ text: "很少", score: 1 }, { text: "偶尔", score: 2 }, { text: "经常", score: 3 }, { text: "非常频繁，随时随地", score: 4 }] },
+    { text: "你们会亲吻对方吗？", dimension: "intimacy", options: [{ text: "很少", score: 1 }, { text: "偶尔", score: 2 }, { text: "经常", score: 3 }, { text: "非常频繁，表达爱意的方式", score: 4 }] },
+    { text: "你们会一起睡觉或过夜吗？", dimension: "intimacy", options: [{ text: "从不", score: 1 }, { text: "偶尔", score: 2 }, { text: "经常", score: 3 }, { text: "每天，习惯了彼此的存在", score: 4 }] },
+    { text: "你们会互相按摩或照顾身体吗？", dimension: "intimacy", options: [{ text: "从不", score: 1 }, { text: "偶尔", score: 2 }, { text: "经常", score: 3 }, { text: "经常，很享受这种亲密", score: 4 }] },
+    { text: "你们会一起洗澡吗？", dimension: "intimacy", options: [{ text: "从不", score: 1 }, { text: "偶尔", score: 2 }, { text: "经常", score: 3 }, { text: "经常，很享受这种亲密时光", score: 4 }] },
+    { text: "你们会在公共场合秀恩爱吗？", dimension: "intimacy", options: [{ text: "从不", score: 1 }, { text: "偶尔", score: 2 }, { text: "经常", score: 3 }, { text: "很自然，不刻意也不回避", score: 4 }] },
+    { text: "你们会互相帮对方整理衣服或头发吗？", dimension: "intimacy", options: [{ text: "从不", score: 1 }, { text: "偶尔", score: 2 }, { text: "经常", score: 3 }, { text: "很自然地会这样做", score: 4 }] },
+    { text: "你们会依偎在一起看书或看手机吗？", dimension: "intimacy", options: [{ text: "从不", score: 1 }, { text: "偶尔", score: 2 }, { text: "经常", score: 3 }, { text: "经常，这是你们的日常", score: 4 }] },
+    { text: "你们会互相喂食吗？", dimension: "intimacy", options: [{ text: "从不", score: 1 }, { text: "偶尔", score: 2 }, { text: "经常", score: 3 }, { text: "经常，很甜蜜", score: 4 }] },
+    { text: "你们会一起跳舞吗？", dimension: "intimacy", options: [{ text: "从不", score: 1 }, { text: "偶尔", score: 2 }, { text: "经常", score: 3 }, { text: "经常，甚至在家也会", score: 4 }] },
+    { text: "你们会互相挠痒痒或打闹吗？", dimension: "intimacy", options: [{ text: "从不", score: 1 }, { text: "偶尔", score: 2 }, { text: "经常", score: 3 }, { text: "经常，像孩子一样 playful", score: 4 }] },
+    { text: "你们会枕在对方腿上休息吗？", dimension: "intimacy", options: [{ text: "从不", score: 1 }, { text: "偶尔", score: 2 }, { text: "经常", score: 3 }, { text: "经常，很安心", score: 4 }] },
+    { text: "你们会一起照镜子或打扮吗？", dimension: "intimacy", options: [{ text: "从不", score: 1 }, { text: "偶尔", score: 2 }, { text: "经常", score: 3 }, { text: "经常，会给对方搭配衣服", score: 4 }] },
+    { text: "你们会背对方或公主抱吗？", dimension: "intimacy", options: [{ text: "从不", score: 1 }, { text: "偶尔", score: 2 }, { text: "经常", score: 3 }, { text: "经常，很享受这种互动", score: 4 }] },
+    { text: "你们会互相闻对方身上的味道吗？", dimension: "intimacy", options: [{ text: "从不", score: 1 }, { text: "偶尔", score: 2 }, { text: "经常", score: 3 }, { text: "经常，喜欢TA的味道", score: 4 }] },
+    { text: "你们会一起泡脚或泡澡放松吗？", dimension: "intimacy", options: [{ text: "从不", score: 1 }, { text: "偶尔", score: 2 }, { text: "经常", score: 3 }, { text: "经常，是放松的方式", score: 4 }] },
+
+    // 共同成长 (growth)
+    { text: "你们会互相鼓励对方追求梦想吗？", dimension: "growth", options: [{ text: "不会", score: 1 }, { text: "偶尔", score: 2 }, { text: "经常", score: 3 }, { text: "总是，是彼此最大的支持者", score: 4 }] },
+    { text: "你们会一起学习新技能吗？", dimension: "growth", options: [{ text: "从不", score: 1 }, { text: "偶尔", score: 2 }, { text: "经常", score: 3 }, { text: "经常，一起成长进步", score: 4 }] },
+    { text: "你们会讨论如何成为更好的人吗？", dimension: "growth", options: [{ text: "从不", score: 1 }, { text: "偶尔", score: 2 }, { text: "经常", score: 3 }, { text: "经常，互相督促进步", score: 4 }] },
+    { text: "你们会一起读书或学习吗？", dimension: "growth", options: [{ text: "从不", score: 1 }, { text: "偶尔", score: 2 }, { text: "经常", score: 3 }, { text: "经常，会分享读书心得", score: 4 }] },
+    { text: "你们会互相指出对方的不足吗？", dimension: "growth", options: [{ text: "不会", score: 1 }, { text: "偶尔", score: 2 }, { text: "会，但方式温和", score: 3 }, { text: "会，并且对方会虚心接受", score: 4 }] },
+    { text: "你们有共同的人生目标吗？", dimension: "growth", options: [{ text: "没有", score: 1 }, { text: "有一些相似", score: 2 }, { text: "比较一致", score: 3 }, { text: "高度一致，朝着同一个方向努力", score: 4 }] },
+    { text: "你们会一起参加培训或课程吗？", dimension: "growth", options: [{ text: "从不", score: 1 }, { text: "偶尔", score: 2 }, { text: "经常", score: 3 }, { text: "经常，一起学习新事物", score: 4 }] },
+    { text: "你觉得和对方在一起后，自己变好了吗？", dimension: "growth", options: [{ text: "没有", score: 1 }, { text: "有一点", score: 2 }, { text: "变好了很多", score: 3 }, { text: "变得更好，TA让我想成为更好的人", score: 4 }] },
+    { text: "你们会一起制定年度计划吗？", dimension: "growth", options: [{ text: "从不", score: 1 }, { text: "偶尔", score: 2 }, { text: "会", score: 3 }, { text: "会，并且会一起努力实现", score: 4 }] },
+    { text: "你们会分享各自的新想法和见解吗？", dimension: "growth", options: [{ text: "很少", score: 1 }, { text: "偶尔", score: 2 }, { text: "经常", score: 3 }, { text: "经常，思想碰撞让彼此成长", score: 4 }] },
+    { text: "你们会一起尝试新的体验吗？", dimension: "growth", options: [{ text: "很少", score: 1 }, { text: "偶尔", score: 2 }, { text: "经常", score: 3 }, { text: "经常，一起探索世界", score: 4 }] },
+    { text: "你们会讨论如何改善关系吗？", dimension: "growth", options: [{ text: "从不", score: 1 }, { text: "偶尔", score: 2 }, { text: "会，有问题及时沟通", score: 3 }, { text: "经常，不断优化相处方式", score: 4 }] },
+    { text: "你们会互相推荐好书或好电影吗？", dimension: "growth", options: [{ text: "从不", score: 1 }, { text: "偶尔", score: 2 }, { text: "经常", score: 3 }, { text: "经常，是你们的交流方式", score: 4 }] },
+    { text: "你觉得你们的关系在变得越来越好吗？", dimension: "growth", options: [{ text: "没有", score: 1 }, { text: "变化不大", score: 2 }, { text: "有在变好的趋势", score: 3 }, { text: "越来越好，每一天都更珍惜", score: 4 }] }
+];
+
+// ==================== 建议库 ====================
+const ADVICE_LIBRARY = {
+    emotional: {
+        low: ["每天花5分钟认真倾听对方的分享，不打断、不评判", "尝试每天给对方一个拥抱，身体接触能快速拉近情感距离", "记住对方提到的喜好和小事，下次聊天时提起会让TA感动", "在对方疲惫时主动关心，一杯热茶胜过千言万语"],
+        medium: ["尝试写一张小纸条或发一条用心的消息表达你的爱意", "为对方准备一个小惊喜，不需要贵重，用心就好", "在朋友面前多夸夸对方，让TA感受到你的骄傲", "学会察言观色，在对方情绪低落时主动陪伴"],
+        high: ["保持现在的状态，继续用细节传递爱意", "尝试创造属于你们两个人的专属仪式", "多记录美好瞬间，一起回忆会让感情更深厚", "在平淡的日子里也要保持浪漫的小心思"]
+    },
+    communication: {
+        low: ["每天固定一个'无手机时间'，专注和对方聊天", "学会用'我'开头表达感受，而不是指责对方", "主动分享你的日常，哪怕是微不足道的小事", "吵架时先冷静10分钟，再理性沟通"],
+        medium: ["多问开放式问题，比如'今天最开心的事是什么？'", "尝试理解对方的观点，即使你不认同", "定期进行一次'深度对话'，聊聊彼此的想法和感受", "学会倾听，不要急着给建议，有时候对方只需要倾诉"],
+        high: ["保持开放的心态，继续探索彼此的内心世界", "尝试一起学习非暴力沟通，让交流更顺畅", "多创造共同话题，比如一起看一本书或电影", "在沟通中保持幽默感，轻松的氛围更利于交流"]
+    },
+    trust: {
+        low: ["从小事开始坦诚，逐步建立信任基础", "不要偷偷查看对方手机，给彼此空间", "说到做到，承诺的事情一定要完成", "学会表达自己的不安全感，而不是猜疑"],
+        medium: ["多分享自己的想法和计划，让对方更了解你", "尊重对方的隐私，信任是互相的", "遇到困难时第一时间找对方，培养依赖感", "不要翻旧账，每次矛盾解决后就放下"],
+        high: ["继续保持坦诚，信任是感情的基石", "可以一起制定一些共同规则，让关系更稳固", "在对方需要时给予无条件的支持", "定期表达对彼此的信任和感激"]
+    },
+    experience: {
+        low: ["每周至少安排一次约会，哪怕只是一起散步", "尝试一起做一件新鲜事，创造共同回忆", "记住重要的日子，不需要盛大，有心意就好", "一起制定一个小目标，比如每月去一个新地方"],
+        medium: ["计划一次短途旅行，换个环境增进感情", "培养一个共同爱好，比如一起做饭或运动", "多拍照记录美好时光，制作属于你们的相册", "尝试一起学习新技能，比如跳舞或乐器"],
+        high: ["继续保持丰富的共同生活", "可以尝试更有挑战性的活动，比如长途旅行", "创造属于你们的传统和仪式", "多回顾美好回忆，同时期待未来"]
+    },
+    intimacy: {
+        low: ["从简单的身体接触开始，比如牵手和拥抱", "在合适的场合自然地表达亲密，不要刻意回避", "多赞美对方的外表，让对方感到被欣赏", "创造私密的空间和时间，享受二人世界"],
+        medium: ["增加日常的小亲密，比如出门前的吻别", "尝试新的亲密方式，保持新鲜感", "多表达'我爱你'，语言也是亲密的一部分", "关注对方的身体语言，了解TA的需求"],
+        high: ["保持身体的亲密接触，这是感情的润滑剂", "尝试创造更多浪漫的氛围", "保持对彼此的吸引力，注意形象和状态", "在亲密中保持沟通，了解彼此的喜好"]
+    },
+    growth: {
+        low: ["鼓励对方追求自己的兴趣和梦想", "一起学习一项新技能，比如烹饪或语言", "多交流彼此的人生目标和规划", "支持对方的决定，即使你不完全理解"],
+        medium: ["定期讨论彼此的成长和进步", "推荐好书或好电影给对方，分享见解", "一起参加有意义的活动或课程", "互相督促，成为更好的自己"],
+        high: ["继续保持共同成长的状态", "可以一起制定长期的人生规划", "在对方遇到挫折时给予支持和鼓励", "庆祝彼此的每一个进步和成就"]
+    }
+};
+
+const RESULT_LEVELS = [
+    { min: 90, title: "灵魂伴侣", desc: "你们的亲密度非常高！你们之间有着深厚的情感连接，彼此理解、信任，关系非常稳固。你们不仅是恋人，更是彼此最好的朋友和人生伙伴。", summary: "你们的感情令人羡慕，继续保持这份美好！" },
+    { min: 80, title: "甜蜜恋人", desc: "你们的关系很亲密，有着良好的沟通和情感交流。虽然偶尔会有小摩擦，但彼此都很珍惜这段感情。你们懂得如何经营爱情。", summary: "你们的感情很甜蜜，稍加经营会更加完美！" },
+    { min: 70, title: "默契搭档", desc: "你们的关系还不错，有一定的默契和了解。你们在一起很舒适，但可能在某些方面还需要更多的沟通和陪伴来加深感情。", summary: "你们有不错的基础，多花时间相处会让感情更深厚！" },
+    { min: 60, title: "潜力股", desc: "你们的关系有潜力，但目前在某些维度上还有提升空间。可能需要更多的共同经历和深入交流来增进了解。", summary: "你们的感情有潜力，试试下面的建议吧！" },
+    { min: 50, title: "需要加油", desc: "你们的关系还有提升空间。可能在沟通、陪伴或理解方面需要更多的努力。建议多花时间相处，坦诚交流彼此的感受和需求。", summary: "感情需要经营，下面的建议会帮助你们！" },
+    { min: 40, title: "重新审视", desc: "你们的关系可能面临一些挑战。建议认真思考这段关系对彼此的意义，是否需要更多的投入和改变。沟通是解决问题的关键。", summary: "每段感情都值得努力，从下面的建议开始改变吧！" },
+    { min: 0, title: "危机预警", desc: "你们的关系可能正处于危机中。建议双方坐下来认真沟通，了解彼此的真实想法。如果还珍惜这段感情，就需要共同努力去改变。", summary: "不要放弃，从一个小改变开始，感情是可以修复的！" }
+];
+
+// ==================== 维度配置 ====================
+const DIMENSION_CONFIG = {
+    emotional: { key: "dim1", name: "情感连接", icon: "💕" },
+    communication: { key: "dim2", name: "沟通理解", icon: "💬" },
+    trust: { key: "dim3", name: "信任依赖", icon: "🤝" },
+    experience: { key: "dim4", name: "共同经历", icon: "🌟" },
+    intimacy: { key: "dim5", name: "亲密行为", icon: "💗" },
+    growth: { key: "dim6", name: "共同成长", icon: "🌱" }
+};
+
+// ==================== 状态变量 ====================
+let currentQuestion = 0;
+let answers = [];
+let currentResult = null;
+let selectedQuestions = [];
+const QUESTIONS_PER_TEST = 15;
+
+// ==================== 核心函数 ====================
+function shuffleArray(array) {
+    const arr = [...array];
+    for (let i = arr.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [arr[i], arr[j]] = [arr[j], arr[i]];
+    }
+    return arr;
+}
+
+function selectRandomQuestions() {
+    // 按维度分组
+    const byDimension = {};
+    ALL_QUESTIONS.forEach(q => {
+        if (!byDimension[q.dimension]) byDimension[q.dimension] = [];
+        byDimension[q.dimension].push(q);
+    });
+
+    // 每个维度至少选2题，剩余随机分配
+    const dims = Object.keys(byDimension);
+    const selected = [];
+    const perDim = Math.floor(QUESTIONS_PER_TEST / dims.length); // 2
+    const remainder = QUESTIONS_PER_TEST % dims.length; // 3
+
+    dims.forEach(dim => {
+        const pool = shuffleArray(byDimension[dim]);
+        selected.push(...pool.slice(0, perDim));
+    });
+
+    // 剩余题目从所有未选题目中随机补充
+    const remaining = ALL_QUESTIONS.filter(q => !selected.includes(q));
+    const extra = shuffleArray(remaining).slice(0, remainder);
+    selected.push(...extra);
+
+    return shuffleArray(selected);
+}
+
+function startTest() {
+    selectedQuestions = selectRandomQuestions();
+    currentQuestion = 0;
+    answers = [];
+    document.getElementById('homePage').classList.remove('active');
+    document.getElementById('testPage').classList.add('active');
+    showQuestion();
+}
+
+function showQuestion() {
+    const question = selectedQuestions[currentQuestion];
+    const progress = ((currentQuestion + 1) / selectedQuestions.length) * 100;
+
+    document.getElementById('progressFill').style.width = progress + '%';
+    document.getElementById('progressText').textContent = `${currentQuestion + 1}/${selectedQuestions.length}`;
+    document.getElementById('questionNumber').textContent = `问题 ${currentQuestion + 1} / ${selectedQuestions.length}`;
+    document.getElementById('questionText').textContent = question.text;
+
+    const backBtn = document.getElementById('backBtn');
+    backBtn.classList.toggle('hidden', currentQuestion === 0);
+
+    const optionsList = document.getElementById('optionsList');
+    optionsList.innerHTML = '';
+
+    question.options.forEach((option, index) => {
+        const btn = document.createElement('button');
+        btn.className = 'option-btn';
+        btn.textContent = option.text;
+        btn.onclick = () => selectOption(index);
+        optionsList.appendChild(btn);
+    });
+}
+
+function goBack() {
+    if (currentQuestion > 0) {
+        currentQuestion--;
+        answers.pop();
+        showQuestion();
+    }
+}
+
+function selectOption(optionIndex) {
+    const question = selectedQuestions[currentQuestion];
+    const score = question.options[optionIndex].score;
+
+    answers.push({
+        dimension: question.dimension,
+        score: score
+    });
+
+    const buttons = document.querySelectorAll('.option-btn');
+    buttons[optionIndex].classList.add('selected');
+
+    setTimeout(() => {
+        currentQuestion++;
+        if (currentQuestion < selectedQuestions.length) {
+            showQuestion();
+        } else {
+            showResult();
+        }
+    }, 300);
+}
+
+function showResult() {
+    document.getElementById('testPage').classList.remove('active');
+    document.getElementById('resultPage').classList.add('active');
+
+    // 计算总分
+    const totalScore = answers.reduce((sum, a) => sum + a.score, 0);
+    const maxScore = selectedQuestions.length * 4;
+    const percentage = Math.round((totalScore / maxScore) * 100);
+
+    // 计算各维度分数
+    const dimensions = {};
+    Object.keys(DIMENSION_CONFIG).forEach(key => {
+        dimensions[key] = { scores: [] };
+    });
+
+    answers.forEach(a => {
+        if (dimensions[a.dimension]) {
+            dimensions[a.dimension].scores.push(a.score);
+        }
+    });
+
+    const dimScores = {};
+    Object.keys(dimensions).forEach(key => {
+        const scores = dimensions[key].scores;
+        dimScores[key] = scores.length > 0
+            ? Math.round((scores.reduce((a, b) => a + b, 0) / (scores.length * 4)) * 100)
+            : 0;
+    });
+
+    // 显示分数
+    animateScore(percentage);
+
+    // 显示维度分数
+    Object.keys(DIMENSION_CONFIG).forEach(dimKey => {
+        const config = DIMENSION_CONFIG[dimKey];
+        const score = dimScores[dimKey];
+        setTimeout(() => {
+            document.getElementById(config.key).style.width = score + '%';
+            document.getElementById(config.key + 'Score').textContent = score;
+        }, 500);
+    });
+
+    // 确定结果等级
+    const level = RESULT_LEVELS.find(l => percentage >= l.min) || RESULT_LEVELS[RESULT_LEVELS.length - 1];
+
+    currentResult = { title: level.title, desc: level.desc, percentage, summary: level.summary, dimScores };
+
+    setTimeout(() => {
+        document.getElementById('resultTitle').textContent = level.title;
+        document.getElementById('resultDesc').textContent = level.desc;
+        const summaryEl = document.getElementById('resultSummary');
+        summaryEl.textContent = level.summary;
+        summaryEl.style.display = 'block';
+    }, 800);
+
+    // 生成建议
+    setTimeout(() => {
+        generateAdvice(dimScores);
+    }, 1200);
+}
+
+function generateAdvice(dimScores) {
+    const adviceList = document.getElementById('adviceList');
+    adviceList.innerHTML = '';
+
+    // 按分数排序，优先显示低分维度的建议
+    const sortedDims = Object.keys(dimScores)
+        .map(key => ({ key, score: dimScores[key] }))
+        .sort((a, b) => a.score - b.score);
+
+    // 显示所有维度的建议，但最多显示3个卡片
+    const displayCount = Math.min(3, sortedDims.length);
+
+    for (let i = 0; i < displayCount; i++) {
+        const dim = sortedDims[i];
+        const config = DIMENSION_CONFIG[dim.key];
+        const adviceData = ADVICE_LIBRARY[dim.key];
+
+        let level = 'medium';
+        let adviceTexts = adviceData.medium;
+        if (dim.score < 50) {
+            level = 'weak';
+            adviceTexts = adviceData.low;
+        } else if (dim.score >= 75) {
+            level = 'strong';
+            adviceTexts = adviceData.high;
+        }
+
+        const card = document.createElement('div');
+        card.className = `advice-card ${level}`;
+
+        const nameEl = document.createElement('div');
+        nameEl.className = 'advice-dim-name';
+        nameEl.innerHTML = `${config.name}<span class="advice-dim-score">${dim.score}分</span>`;
+        card.appendChild(nameEl);
+
+        const list = document.createElement('ul');
+        list.className = 'advice-list';
+        // 随机选2条建议
+        const shuffled = shuffleArray(adviceTexts);
+        shuffled.slice(0, 2).forEach(text => {
+            const li = document.createElement('li');
+            li.textContent = text;
+            list.appendChild(li);
+        });
+        card.appendChild(list);
+
+        adviceList.appendChild(card);
+    }
+
+    document.getElementById('adviceSection').style.display = 'block';
+}
+
+function animateScore(target) {
+    const element = document.getElementById('scoreDisplay');
+    let current = 0;
+    const increment = target / 50;
+    const timer = setInterval(() => {
+        current += increment;
+        if (current >= target) {
+            current = target;
+            clearInterval(timer);
+        }
+        element.textContent = Math.round(current);
+    }, 20);
+}
+
+function restartTest() {
+    currentQuestion = 0;
+    answers = [];
+    currentResult = null;
+    selectedQuestions = [];
+
+    document.getElementById('resultPage').classList.remove('active');
+    document.getElementById('homePage').classList.add('active');
+
+    // 重置结果页面
+    document.getElementById('scoreDisplay').textContent = '0';
+    document.getElementById('resultTitle').textContent = '分析中...';
+    document.getElementById('resultDesc').textContent = '正在计算你们的亲密度...';
+    document.getElementById('resultSummary').style.display = 'none';
+    document.getElementById('adviceSection').style.display = 'none';
+
+    Object.keys(DIMENSION_CONFIG).forEach(key => {
+        const config = DIMENSION_CONFIG[key];
+        document.getElementById(config.key).style.width = '0%';
+        document.getElementById(config.key + 'Score').textContent = '0';
+    });
+}
+
+// ==================== 分享功能 ====================
+function showShareModal() {
+    document.getElementById('shareModal').classList.add('active');
+}
+
+function hideShareModal(event) {
+    if (!event || event.target === document.getElementById('shareModal')) {
+        document.getElementById('shareModal').classList.remove('active');
+    }
+}
+
+function showToast(message) {
+    const toast = document.getElementById('toast');
+    toast.textContent = message;
+    toast.classList.add('show');
+    setTimeout(() => toast.classList.remove('show'), 2000);
+}
+
+function shareToWechat() {
+    showToast('请截图分享到微信');
+    hideShareModal();
+}
+
+function copyResult() {
+    if (currentResult) {
+        const text = `我在情侣亲密度测试中获得了 ${currentResult.percentage} 分，被评为「${currentResult.title}」！快来测测你们的亲密度吧~`;
+        if (navigator.clipboard) {
+            navigator.clipboard.writeText(text).then(() => showToast('已复制到剪贴板')).catch(() => showToast('复制失败'));
+        } else {
+            const textarea = document.createElement('textarea');
+            textarea.value = text;
+            document.body.appendChild(textarea);
+            textarea.select();
+            document.execCommand('copy');
+            document.body.removeChild(textarea);
+            showToast('已复制到剪贴板');
+        }
+    }
+    hideShareModal();
+}
+
+function shareToWeibo() {
+    if (currentResult) {
+        const text = `我在情侣亲密度测试中获得了 ${currentResult.percentage} 分，被评为「${currentResult.title}」！快来测测你们的亲密度吧~`;
+        window.open(`https://service.weibo.com/share/share.php?title=${encodeURIComponent(text)}&url=${encodeURIComponent(window.location.href)}`, '_blank');
+    }
+    hideShareModal();
+}
+</script>
+</body>
+</html>
